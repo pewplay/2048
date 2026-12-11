@@ -162,33 +162,12 @@ html, body {
 .v2048 .face { background: linear-gradient(135deg, #ff9a4d, #ffcf5a); color: #3a1d00; box-shadow: 0 0 30px rgba(255,170,80,.65); }
 .vbig  .face { background: #0c0e1e; color: #ffcf5a; box-shadow: inset 0 0 0 3px #ffcf5a; }
 
-.overlay {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(10,10,15,.72);
-  backdrop-filter: blur(3px);
-  border-radius: calc(var(--radius) + 4px);
-  z-index: 5;
-  animation: fade .2s ease-out;
-}
-.overlay.hidden { display: none; }
-@keyframes fade { from { opacity: 0; } }
-.card {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  padding: 22px 22px 18px;
-  width: min(88%, 340px);
-  text-align: center;
-  box-shadow: 0 20px 50px rgba(0,0,0,.4);
-}
-.card h2 { font-size: 28px; font-weight: 900; margin-bottom: 6px; }
-.card p { color: var(--muted); margin-bottom: 16px; line-height: 1.4; }
-.card-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
-.card-actions .btn.hidden { display: none; }
+#app { position: relative; }
+#overlay { z-index: 5; }
+.actions .pp-btn { min-height: 44px; padding: 0 16px; }
+.pp-btn:disabled { opacity: .4; cursor: default; }
+.card-actions .btn.hidden, .pp-btn.hidden { display: none; }
+#btn-sound { margin-left: auto; }
 
 /* phones held sideways: stats on the left, board on the right */
 @media (orientation: landscape) and (max-height: 560px) {
@@ -200,7 +179,7 @@ html, body {
   }
   .stats { justify-content: flex-start; }
   .actions { flex-wrap: wrap; }
-  .btn-icon { margin-left: 0; }
+  #btn-sound { margin-left: 0; }
 }
 
 .icon-btn svg, .btn-icon svg { width: 22px; height: 22px; fill: currentColor; stroke: currentColor; }

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0a0a0f">
   <title>2048</title>
+  <link rel="stylesheet" href="ui/pewplay-ui.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -20,9 +21,9 @@
         <div class="stat"><span class="stat-label">Time</span><span id="time" class="stat-value">0:00</span></div>
       </div>
       <div class="actions">
-        <button id="btn-new" class="btn btn-main" type="button">New game</button>
-        <button id="btn-undo" class="btn" type="button" aria-label="Undo last move">Undo</button>
-        <button id="btn-sound" class="btn btn-icon" type="button" aria-label="Sound on" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <button id="btn-new" class="pp-btn primary" type="button">New game</button>
+        <button id="btn-undo" class="pp-btn" type="button" aria-label="Undo last move">Undo</button>
+        <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg></button>
       </div>
     </header>
 
@@ -32,17 +33,22 @@
         <div id="tiles" class="tiles" aria-live="polite"></div>
       </div>
 
-      <div id="overlay" class="overlay hidden" role="dialog" aria-modal="true">
-        <div class="card">
-          <h2 id="ov-title"></h2>
-          <p id="ov-text"></p>
-          <div class="card-actions">
-            <button id="ov-primary" class="btn btn-main" type="button"></button>
-            <button id="ov-secondary" class="btn" type="button"></button>
-          </div>
+    </section>
+
+    <div id="overlay" class="pp-overlay hidden">
+      <div class="pp-panel" role="dialog" aria-labelledby="ov-name">
+        <div class="pp-head">
+          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#7c5cfc"/><text x="26" y="32" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="15" fill="#fff">2048</text></svg>
+          <div id="ov-title" class="pp-eyebrow"></div>
+          <h2 id="ov-name" class="pp-title">2048</h2>
+        </div>
+        <p id="ov-text" class="pp-text"></p>
+        <div class="pp-actions">
+          <button id="ov-primary" class="pp-btn primary" type="button"></button>
+          <button id="ov-secondary" class="pp-btn" type="button"></button>
         </div>
       </div>
-    </section>
+    </div>
   </main>
 
   <script src="game.js"></script>
