@@ -1,69 +1,50 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#12152a">
   <title>2048</title>
-  <meta name="description" content="Slide the numbered tiles, merge matching pairs and build the 2048 tile.">
-  <meta name="theme-color" content="#faf8ef">
-  <link href="style/main.css" rel="stylesheet">
-  <link rel="icon" href="favicon.ico">
-  <link rel="apple-touch-icon" href="meta/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="app" id="app" data-sides="1">
-    <header class="head">
-      <h1 class="title">2048</h1>
-      <div class="scores">
-        <div class="score-box"><span class="label">Time</span><span id="timer-value" class="value">00:00</span></div>
-        <div class="score-box"><span class="label">Score</span><div class="score-container value">0</div></div>
-        <div class="score-box"><span class="label">Best</span><div class="best-container value">0</div></div>
+  <main id="app">
+    <header class="top">
+      <div class="brand">
+        <h1 class="logo">2048</h1>
+        <p class="hint">Merge the numbers. Reach <b>2048</b>.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><span class="stat-label">Score</span><span id="score" class="stat-value">0</span></div>
+        <div class="stat"><span class="stat-label">Best</span><span id="best" class="stat-value">0</span></div>
+        <div class="stat"><span class="stat-label">Time</span><span id="time" class="stat-value">0:00</span></div>
+      </div>
+      <div class="actions">
+        <button id="btn-new" class="btn btn-main" type="button">New game</button>
+        <button id="btn-undo" class="btn" type="button" aria-label="Undo last move">Undo</button>
+        <button id="btn-sound" class="btn btn-icon" type="button" aria-label="Sound on" aria-pressed="true">♪</button>
       </div>
     </header>
 
-    <div class="bar">
-      <p class="game-intro">Join the numbers and get to the <strong>2048 tile!</strong></p>
-      <button type="button" class="restart-button btn">New Game</button>
-    </div>
+    <section class="stage" id="stage">
+      <div id="board" class="board" role="grid" aria-label="2048 board">
+        <div id="cells" class="cells"></div>
+        <div id="tiles" class="tiles" aria-live="polite"></div>
+      </div>
 
-    <div class="stage">
-      <div class="game-container" aria-label="Game board">
-        <div class="game-message" aria-live="polite">
-          <p></p>
-          <div class="lower">
-            <button type="button" class="keep-playing-button btn">Keep going</button>
-            <button type="button" class="retry-button btn">Try again</button>
+      <div id="overlay" class="overlay hidden" role="dialog" aria-modal="true">
+        <div class="card">
+          <h2 id="ov-title"></h2>
+          <p id="ov-text"></p>
+          <div class="card-actions">
+            <button id="ov-primary" class="btn btn-main" type="button"></button>
+            <button id="ov-secondary" class="btn" type="button"></button>
           </div>
         </div>
-
-        <div class="grid-container">
-          <div class="grid-row"><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div></div>
-          <div class="grid-row"><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div></div>
-          <div class="grid-row"><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div></div>
-          <div class="grid-row"><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div></div>
-        </div>
-
-        <div class="tile-container"></div>
       </div>
-    </div>
-
-    <p class="help optional">
-      <strong>How to play:</strong>
-      <span class="touch-only"><strong>Swipe</strong> anywhere to move the tiles.</span>
-      <span class="no-touch-only">Use the <strong>arrow keys</strong> or <strong>WASD</strong> (or drag with the mouse) to move the tiles.</span>
-      When two tiles with the same number touch, they <strong>merge into one!</strong>
-      The timer starts with your first move.
-    </p>
+    </section>
   </main>
 
-  <script src="js/layout.js"></script>
-  <script src="js/time.js"></script>
-  <script src="js/keyboard_input_manager.js"></script>
-  <script src="js/html_actuator.js"></script>
-  <script src="js/grid.js"></script>
-  <script src="js/tile.js"></script>
-  <script src="js/local_storage_manager.js"></script>
-  <script src="js/game_manager.js"></script>
-  <script src="js/application.js"></script>
+  <script src="game.js"></script>
 </body>
 </html>

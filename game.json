@@ -1,36 +1,36 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "2048",
-  "description": "Slide the numbered tiles, merge matching pairs and race the clock to build the 2048 tile. The classic number puzzle, free in your browser.",
-  "about": "2048 is the classic sliding number puzzle. Every move pushes all the tiles on the 4×4 board in one direction, and when two tiles with the same number collide they merge into one with double the value: 2 and 2 make 4, 4 and 4 make 8, all the way up to 2048.\n\nAfter each move a new 2 or 4 appears in an empty cell, so the board keeps filling up. The game ends when no move is left, and you win when you build the 2048 tile — then you can keep going to chase an even higher score. A timer starts with your first move, so you can also try to reach 2048 faster than last time.\n\nYour best score and your current game are saved in your browser, so you can close the page and pick up exactly where you left off.",
-  "howToPlay": "Swipe anywhere on the screen, or use the arrow keys or W A S D, to slide every tile on the board in one direction. Two tiles with the same number merge into one and add their value to your score. Reach the 2048 tile to win, then keep going if you like; the game is over when the board is full and no tiles can merge.",
+  "description": "Slide the numbered tiles, merge matching pairs and build the 2048 tile. A free sliding number puzzle with undo, a timer and your best score.",
+  "about": "2048 is a sliding number puzzle on a 4×4 board. Every move pushes all the tiles in one direction, and when two tiles with the same number meet they merge into one worth double: 2 and 2 make 4, 4 and 4 make 8, and so on up to 2048. After each move a new 2 or 4 drops into an empty cell, so the board keeps filling up.\n\nThis PewPlay version has its own look: a deep navy board and a tile scale that runs from cool mint and blue through violet and pink to a glowing gold 2048. Slides and merges are animated, soft generated sounds mark every merge, and a one-step Undo lets you take back a careless swipe — even after the board locks up.\n\nA timer starts with your first move and pauses when you switch tabs, so you can race your fastest 2048. Your best score and best time are kept in your browser. Reach 2048 to win, then keep going for 4096 and beyond.",
+  "howToPlay": "Swipe anywhere, drag with the mouse, or use the arrow keys or W A S D to slide every tile in one direction. Two tiles with the same number merge and add their new value to your score. Build the 2048 tile to win, then keep going if you like; the game ends when the board is full and nothing can merge.",
   "controls": [
     {
-      "input": "← ↑ → ↓",
+      "input": "← ↑ → ↓ / W A S D",
       "action": "Slide the tiles"
     },
     {
-      "input": "W A S D",
-      "action": "Slide the tiles"
+      "input": "Swipe / Mouse drag",
+      "action": "Slide the tiles (anywhere on the screen)"
     },
     {
-      "input": "Swipe",
-      "action": "Slide the tiles on touch screens (anywhere on the screen)"
-    },
-    {
-      "input": "Mouse drag",
-      "action": "Slide the tiles with the mouse"
+      "input": "U / Ctrl+Z",
+      "action": "Undo the last move"
     },
     {
       "input": "R",
       "action": "Start a new game"
+    },
+    {
+      "input": "P / Esc",
+      "action": "Pause"
     }
   ],
   "tips": [
     "Pick a corner and keep your biggest tile there for the whole game.",
-    "Avoid the direction that would pull your big tile out of its corner, and use it only when nothing else works.",
-    "Keep the row next to your big tile full and in order, so merges chain towards the corner.",
-    "Merge small tiles early: a board full of 2s and 4s fills up fast."
+    "Avoid the one direction that would pull your big tile out of its corner.",
+    "Keep the row next to your big tile full and in order, so merges chain toward the corner.",
+    "Save Undo for real mistakes: one step back is often enough to rescue a locked board."
   ],
   "faq": [
     {
@@ -39,11 +39,15 @@
     },
     {
       "question": "Can I play on a phone or tablet?",
-      "answer": "Yes. Swipe anywhere on the screen to move the tiles; the board resizes to fit your phone or tablet in portrait and landscape. On a computer you can use the arrow keys, W A S D or drag with the mouse."
+      "answer": "Yes. Swipe anywhere on the screen to move the tiles; the layout adapts to phones in portrait and landscape. On a computer use the arrow keys, W A S D or drag with the mouse."
     },
     {
-      "question": "Is my game saved?",
-      "answer": "Yes. Your current game, its timer and your best score are saved in your browser on this device, so you can come back and continue later."
+      "question": "Can I undo a move?",
+      "answer": "Yes. Press Undo, U or Ctrl+Z to take back your last move, also from the game-over screen."
+    },
+    {
+      "question": "Is my score saved?",
+      "answer": "Your best score and your fastest 2048 time are saved in your browser on this device. If you also want the current board saved between visits, try 2048 with Save."
     }
   ],
   "category": "Puzzle",
