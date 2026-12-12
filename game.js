@@ -25,6 +25,10 @@
   const btnNew = $('btn-new');
   const btnUndo = $('btn-undo');
   const btnSound = $('btn-sound');
+  const btnPause = $('btn-pause');
+  const startEl = $('start');
+  const recordEl = $('record');
+  const ovThird = $('ov-third');
   const overlay = $('overlay');
   const ovTitle = $('ov-title');
   const ovText = $('ov-text');
@@ -39,6 +43,7 @@
   let won = false;         // 2048 reached (keep playing afterwards)
   let over = false;
   let paused = false;
+  let inMenu = true;       // start screen is showing
   let elapsed = 0;         // ms of play
   let clockStart = 0;      // performance.now() when the clock last started, 0 = stopped
   let undoSnap = null;
@@ -168,8 +173,24 @@
     score = 0; won = false; over = false; paused = false;
     elapsed = 0; clockStart = 0; undoSnap = null;
     spawn(); spawn();
+    inMenu = false;
+    startEl.classList.add('hidden');
     hideOverlay();
     updateHud();
+  }
+
+  function openMenu() {
+    finishPending();
+    stopClock();
+    paused = false;
+    inMenu = true;
+    hideOverlay();
+    startEl.classList.remove('hidden');
+    startEl.scrollTop = 0;
+    const parts = [];
+    if (best) parts.push('Best score ' + best);
+    if (bestTime) parts.push('fastest 2048 in ' + fmt(bestTime));
+    recordEl.textContent = parts.join(' · ');
   }
 
   function snapshot() {
@@ -184,7 +205,7 @@
     updateHud();
   }
   function undo() {
-    if (!undoSnap || paused) return;
+    if (!undoSnap || paused || inMenu) return;
     const s = undoSnap;
     undoSnap = null;
     restore(s);
@@ -208,7 +229,7 @@
   }
 
   function move(dir) {
-    if (over || paused || !overlay.classList.contains('hidden')) return;
+    if (over || paused || inMenu || !overlay.classList.contains('hidden')) return;
     finishPending();
     const before = snapshot();
     const next = Array.from({ length: N }, () => Array(N).fill(null));
@@ -300,17 +321,17 @@
     if (!bestTime || t < bestTime) { bestTime = t; store.set('bestTime', t); extra = ' New fastest time!'; }
     else extra = ' Fastest: ' + fmt(bestTime) + '.';
     sfx.win();
-    showOverlay('2048!', 'You built it in ' + fmt(t) + '.' + extra,
+    showOverlay('You win', 'You built 2048 in ' + fmt(t) + '.' + extra,
       'Keep going', () => { hideOverlay(); startClock(); },
-      'New game', newGame);
+      'New game', newGame, 'Main menu', openMenu);
   }
   function loseGame() {
     over = true;
     stopClock();
     sfx.over();
-    showOverlay('No moves left', 'Score ' + score + (score >= best && score > 0 ? ' — a new best!' : ' · Best ' + best),
-      'Try again', newGame,
-      'Undo', () => { over = false; undo(); });
+    const text = 'Score ' + score + (score >= best && score > 0 ? ' — a new best!' : ' · Best ' + best);
+    if (undoSnap) showOverlay('No moves left', text, 'Try again', newGame, 'Undo', () => { over = false; undo(); }, 'Main menu', openMenu);
+    else showOverlay('No moves left', text, 'Try again', newGame, 'Main menu', openMenu);
   }
 
   // ── clock ────────────────────────────────────────
@@ -327,16 +348,17 @@
   setInterval(() => { timeEl.textContent = fmt(now()); }, 250);
 
   function pause() {
-    if (paused || over || !overlay.classList.contains('hidden') || !clockStart) return;
+    if (paused || over || inMenu || !overlay.classList.contains('hidden')) return;
     finishPending();
     paused = true;
     stopClock();
-    showOverlay('Paused', 'Take a breath. Your board is waiting.', 'Resume', resume, 'New game', newGame);
+    showOverlay('Paused', 'Score ' + score + ' · Time ' + fmt(now()) + '\nYour board is waiting.', 'Resume', resume, 'New game', newGame, 'Main menu', openMenu);
   }
   function resume() {
+    if (!paused) return;
     paused = false;
     hideOverlay();
-    startClock();
+    if (elapsed > 0) startClock();
   }
 
   // ── HUD & overlay ────────────────────────────────
@@ -352,13 +374,15 @@
     void el.offsetWidth;
     el.classList.add('bump');
   }
-  function showOverlay(title, text, primary, onPrimary, secondary, onSecondary) {
+  function showOverlay(title, text, primary, onPrimary, secondary, onSecondary, third, onThird) {
     ovTitle.textContent = title;
     ovText.textContent = text;
     ovPrimary.textContent = primary;
     ovSecondary.textContent = secondary || '';
     ovSecondary.classList.toggle('hidden', !secondary);
-    overlayActions = { primary: onPrimary, secondary: onSecondary };
+    ovThird.textContent = third || '';
+    ovThird.classList.toggle('hidden', !third);
+    overlayActions = { primary: onPrimary, secondary: onSecondary, third: onThird };
     overlay.classList.remove('hidden');
   }
   function hideOverlay() { overlay.classList.add('hidden'); }
@@ -376,24 +400,35 @@
     a: 'left', d: 'right', w: 'up', s: 'down', A: 'left', D: 'right', W: 'up', S: 'down',
   };
   document.addEventListener('keydown', e => {
+    const onButton = e.target && e.target.tagName === 'BUTTON';
+    if (inMenu) {
+      if (e.key in KEYS && e.key.startsWith('Arrow')) e.preventDefault();
+      if ((e.key === 'Enter' || e.key === ' ') && !onButton) { e.preventDefault(); audio(); newGame(); }
+      return;
+    }
+    if ((e.key === 'Escape' || e.key === 'p' || e.key === 'P') && !e.repeat && !e.ctrlKey && !e.metaKey) {
+      e.preventDefault();
+      if (paused) resume(); else pause();
+      return;
+    }
     if (e.ctrlKey && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); undo(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (!overlay.classList.contains('hidden')) {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); overlayActions.primary && overlayActions.primary(); }
+      if ((e.key === 'Enter' || e.key === ' ') && !onButton) { e.preventDefault(); overlayActions.primary && overlayActions.primary(); }
       else if (e.key in KEYS) e.preventDefault();
       return;
     }
+    if (onButton) e.target.blur();
     if (e.key in KEYS) { e.preventDefault(); move(KEYS[e.key]); return; }
     if (e.key === ' ') { e.preventDefault(); return; }
     if (e.key === 'r' || e.key === 'R') newGame();
     else if (e.key === 'u' || e.key === 'U') undo();
-    else if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') pause();
   });
 
   // swipe / drag anywhere on the page
   let drag = null;
   document.addEventListener('pointerdown', e => {
-    if (e.target.closest('button')) return;
+    if (inMenu || e.target.closest('button, .pp-overlay, .pp-start')) return;
     drag = { x: e.clientX, y: e.clientY, id: e.pointerId, done: false };
   });
   document.addEventListener('pointermove', e => {
@@ -415,6 +450,9 @@
     btn.addEventListener('click', () => { audio(); fn(); btn.blur(); });
   }
   onButton(btnNew, newGame);
+  onButton(btnPause, () => { if (paused) resume(); else pause(); });
+  onButton($('btn-play'), newGame);
+  onButton(ovThird, () => overlayActions.third && overlayActions.third());
   onButton(btnUndo, undo);
   onButton(btnSound, () => setSound(!soundOn));
   onButton(ovPrimary, () => overlayActions.primary && overlayActions.primary());
@@ -429,4 +467,5 @@
   layout();
   newGame();
   layout();
+  openMenu();
 })();

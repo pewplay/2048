@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0a0a0f">
   <title>2048</title>
+  <script src="ui/pewplay-theme.js"></script>
   <link rel="stylesheet" href="ui/pewplay-ui.css">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -21,9 +22,15 @@
         <div class="stat"><span class="stat-label">Time</span><span id="time" class="stat-value">0:00</span></div>
       </div>
       <div class="actions">
-        <button id="btn-new" class="pp-btn primary" type="button">New game</button>
+        <button id="btn-new" class="pp-btn" type="button">New game</button>
         <button id="btn-undo" class="pp-btn" type="button" aria-label="Undo last move">Undo</button>
-        <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <span class="spacer"></span>
+        <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+        </button>
+        <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
       </div>
     </header>
 
@@ -32,13 +39,33 @@
         <div id="cells" class="cells"></div>
         <div id="tiles" class="tiles" aria-live="polite"></div>
       </div>
+    </section>
 
+    <section id="start" class="pp-start" aria-labelledby="start-title">
+      <div class="pp-start-inner">
+        <header class="pp-start-head">
+          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#eef0f6"/><rect x="7" y="7" width="18" height="18" rx="4" fill="#d7d0ff"/><rect x="27" y="7" width="18" height="18" rx="4" fill="#6a4af0"/><rect x="7" y="27" width="18" height="18" rx="4" fill="#1f6fb2"/><rect x="27" y="27" width="18" height="18" rx="4" fill="#f2b134"/><text x="16" y="20" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#24203d">2</text><text x="36" y="20" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" font-weight="800" fill="#fff">128</text><text x="16" y="40" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">32</text><text x="36" y="40" text-anchor="middle" font-family="system-ui,sans-serif" font-size="7" font-weight="800" fill="#3a1d00">2048</text></svg>
+          <div>
+            <h1 id="start-title" class="pp-start-title">2048</h1>
+            <p class="pp-start-lead">Slide the tiles, merge equal numbers and build the 2048 tile.</p>
+          </div>
+        </header>
+        <div class="pp-modes">
+          <article class="pp-mode">
+            <svg class="pp-mode-art" viewBox="0 0 160 90" aria-hidden="true"><rect x="45" y="5" width="70" height="80" rx="8" fill="#e6e4ef"/><g font-family="system-ui,sans-serif" font-weight="800" text-anchor="middle"><rect x="50" y="10" width="13" height="13" rx="3" fill="#f7f6fb"/><rect x="66" y="10" width="13" height="13" rx="3" fill="#ddd6ff"/><rect x="82" y="10" width="13" height="13" rx="3" fill="#f7f6fb"/><rect x="98" y="10" width="13" height="13" rx="3" fill="#f7f6fb"/><rect x="50" y="26" width="13" height="13" rx="3" fill="#f7f6fb"/><rect x="66" y="26" width="13" height="13" rx="3" fill="#8fe0d2"/><rect x="82" y="26" width="13" height="13" rx="3" fill="#c6bbff"/><rect x="98" y="26" width="13" height="13" rx="3" fill="#f7f6fb"/><rect x="50" y="42" width="13" height="13" rx="3" fill="#1f6fb2"/><rect x="66" y="42" width="13" height="13" rx="3" fill="#3b4fd6"/><rect x="82" y="42" width="13" height="13" rx="3" fill="#f7f6fb"/><rect x="98" y="42" width="13" height="13" rx="3" fill="#ddd6ff"/><rect x="50" y="58" width="13" height="13" rx="3" fill="#6a4af0"/><rect x="66" y="58" width="13" height="13" rx="3" fill="#8a35c9"/><rect x="82" y="58" width="13" height="13" rx="3" fill="#b02a9e"/><rect x="98" y="58" width="13" height="13" rx="3" fill="#f2b134"/></g><path d="M122 45h22m-7-7 7 7-7 7" fill="none" stroke="#6a4af0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 45H16m7-7-7 7 7 7" fill="none" stroke="#6a4af0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <h2 class="pp-mode-title">Classic 4×4</h2>
+            <p class="pp-mode-text">Swipe, drag or use the arrow keys. One Undo, a timer and your best score.</p>
+            <button id="btn-play" class="pp-btn primary" type="button">Play</button>
+          </article>
+        </div>
+        <p id="record" class="pp-start-foot"></p>
+      </div>
     </section>
 
     <div id="overlay" class="pp-overlay hidden">
       <div class="pp-panel" role="dialog" aria-labelledby="ov-name">
         <div class="pp-head">
-          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#7c5cfc"/><text x="26" y="32" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="15" fill="#fff">2048</text></svg>
+          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#eef0f6"/><rect x="7" y="7" width="18" height="18" rx="4" fill="#d7d0ff"/><rect x="27" y="7" width="18" height="18" rx="4" fill="#6a4af0"/><rect x="7" y="27" width="18" height="18" rx="4" fill="#1f6fb2"/><rect x="27" y="27" width="18" height="18" rx="4" fill="#f2b134"/></svg>
           <div id="ov-title" class="pp-eyebrow"></div>
           <h2 id="ov-name" class="pp-title">2048</h2>
         </div>
@@ -46,6 +73,7 @@
         <div class="pp-actions">
           <button id="ov-primary" class="pp-btn primary" type="button"></button>
           <button id="ov-secondary" class="pp-btn" type="button"></button>
+          <button id="ov-third" class="pp-btn" type="button"></button>
         </div>
       </div>
     </div>
