@@ -34,7 +34,8 @@ html, body {
   align-items: center;
   justify-content: center;
   gap: 14px;
-  padding: max(12px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom));
+  /* tavola e scritte ad almeno 16 px dai bordi, più la zona sicura del telefono (notch, angoli, barra dei gesti) */
+  padding: calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
 }
 
 .top {
@@ -45,6 +46,7 @@ html, body {
   grid-template-areas: "brand stats" "actions actions";
   gap: 10px 12px;
   align-items: center;
+  padding: 0 8px;   /* pulsanti a 24 px dai lati dello schermo, lontani dagli angoli arrotondati */
 }
 .brand { grid-area: brand; }
 .logo { font-size: clamp(30px, 6vw, 44px); font-weight: 800; letter-spacing: -0.03em; line-height: 1; color: var(--pp-text); }
@@ -70,6 +72,11 @@ html, body {
 .actions { grid-area: actions; display: flex; gap: 8px; align-items: center; }
 .actions .pp-btn { min-height: 44px; padding: 0 16px; }
 .actions .spacer { flex: 1; }
+@media (max-width: 360px) {
+  .actions .pp-btn { padding: 0 14px; }
+  .actions .wide { display: none; }
+  .stat { min-width: 54px; padding: 6px 8px; }
+}
 .pp-btn:disabled { opacity: .45; cursor: default; }
 
 .stage { position: relative; }
@@ -140,6 +147,7 @@ html, body {
     width: 230px;
     grid-template-columns: 1fr;
     grid-template-areas: "brand" "stats" "actions";
+    padding: 0;
   }
   .stats { justify-content: flex-start; }
   .actions { flex-wrap: wrap; }

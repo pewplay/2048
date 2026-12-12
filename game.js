@@ -90,16 +90,20 @@
 
   // ── layout ────────────────────────────────────────
   function layout() {
-    const W = window.innerWidth;
-    const H = window.innerHeight;
-    const sideways = W > H && H <= 560;
+    // spazio utile: finestra meno i margini di #app (16 px + zona sicura del telefono, vedi style.css)
+    const cs = getComputedStyle(app);
+    const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+    const padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    const W = window.innerWidth - padX;
+    const H = window.innerHeight - padY;
+    const sideways = window.innerWidth > window.innerHeight && window.innerHeight <= 560;
     let size;
     if (sideways) {
-      size = Math.min(H - 24, W - 220 - 18 - 28);
+      size = Math.min(H, W - top.getBoundingClientRect().width - 18);
     } else {
-      app.style.setProperty('--board', Math.min(W - 28, 520) + 'px');
+      app.style.setProperty('--board', Math.min(W, 520) + 'px');
       const topH = top.getBoundingClientRect().height;
-      size = Math.min(W - 28, H - topH - 14 - 28);
+      size = Math.min(W, H - topH - 14);
     }
     size = Math.max(200, Math.floor(Math.min(size, 520)));
     const gap = Math.max(6, Math.round(size * 0.028));
