@@ -16,6 +16,7 @@ Press Play, then swipe anywhere, drag with the mouse, or use the arrow keys or W
 | R | Start a new game |
 | P / Esc | Pause or resume |
 | Enter | Start from the main menu |
+| M | Sound on or off |
 
 ## Run it locally
 

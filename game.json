@@ -2,7 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "2048",
   "description": "Slide the numbered tiles, merge matching pairs and build the 2048 tile. A free number puzzle with undo, a timer and light or dark mode.",
-  "about": "2048 is a sliding number puzzle on a 4×4 board. Every move pushes all the tiles in one direction, and when two tiles with the same number meet they merge into one worth double: 2 and 2 make 4, 4 and 4 make 8, and so on up to 2048. After each move a new 2 or 4 drops into an empty cell, so the board keeps filling up.\n\nThis PewPlay version is clean and easy to read: flat tiles on a simple board, a color scale that runs from soft lilac and mint through blue, violet and rose to a gold 2048, and big numbers with strong contrast. The game follows the light or dark theme of the site. Slides and merges are animated, soft generated sounds mark every merge, and a one-step Undo lets you take back a careless swipe — even after the board locks up.\n\nA timer starts with your first move and stops while the game is paused, so you can race your fastest 2048. Your best score and best time are kept in your browser. Reach 2048 to win, then keep going for 4096 and beyond.",
+  "about": "2048 is a sliding number puzzle on a 4×4 board. Every move pushes all the tiles in one direction, and when two tiles with the same number meet they merge into one worth double: 2 and 2 make 4, 4 and 4 make 8, and so on up to 2048. After each move a new 2 or 4 drops into an empty cell, so the board keeps filling up.\n\nThis PewPlay version is clean and easy to read: flat tiles on a simple board, a color scale that runs from soft lilac and mint through blue, violet and rose to a gold 2048, and big numbers with strong contrast. The game follows the light or dark theme of the site. Slides and merges are animated, soft generated sounds mark every merge, and a one-step Undo lets you take back a careless swipe — even after the board locks up.\n\nA timer starts with your first move and stops while the game is paused, so you can race your fastest 2048. Your best score and best time are kept in your browser. Moves, merges, pauses and the end of the game are announced for screen readers, and M turns the sound on or off. Reach 2048 to win, then keep going for 4096 and beyond.",
   "howToPlay": "Press Play, then swipe anywhere, drag with the mouse, or use the arrow keys or W A S D to slide every tile in one direction. Two tiles with the same number merge and add their new value to your score. Build the 2048 tile to win, then keep going if you like; the game ends when the board is full and nothing can merge.",
   "controls": [
     {
@@ -28,6 +28,10 @@
     {
       "input": "Enter",
       "action": "Start from the main menu"
+    },
+    {
+      "input": "M",
+      "action": "Sound on or off"
     }
   ],
   "tips": [

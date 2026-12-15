@@ -29,6 +29,7 @@
   const startEl = $('start');
   const recordEl = $('record');
   const ovThird = $('ov-third');
+  const srStatus = $('sr-status');
   const overlay = $('overlay');
   const ovTitle = $('ov-title');
   const ovText = $('ov-text');
@@ -169,8 +170,11 @@
     grid[r][c] = makeTile(Math.random() < 0.9 ? 2 : 4, r, c, 'new');
   }
 
+  function largest() { let m = 0; forEachTile(t => { m = Math.max(m, t.v); }); return m; }
+  function announce(msg) { srStatus.textContent = ''; requestAnimationFrame(() => { srStatus.textContent = msg; }); }
+
   // ── game flow ────────────────────────────────────
-  function newGame() {
+  function newGame(quiet) {
     finishPending();
     tilesEl.innerHTML = '';
     grid = Array.from({ length: N }, () => Array(N).fill(null));
@@ -181,6 +185,7 @@
     startEl.classList.add('hidden');
     hideOverlay();
     updateHud();
+    if (!quiet) announce('New game. Two tiles on the board. Slide with the arrow keys, W A S D, or a swipe.');
   }
 
   function openMenu() {
@@ -195,6 +200,7 @@
     if (best) parts.push('Best score ' + best);
     if (bestTime) parts.push('fastest 2048 in ' + fmt(bestTime));
     recordEl.textContent = parts.join(' · ');
+    announce('Main menu.' + (parts.length ? ' ' + parts.join(', ') + '.' : ''));
   }
 
   function snapshot() {
@@ -214,6 +220,7 @@
     undoSnap = null;
     restore(s);
     startClock();
+    announce('Move undone. Score ' + score + ', largest tile ' + largest() + '.');
   }
 
   // lines of cells, listed from the edge the tiles slide towards
@@ -234,7 +241,8 @@
 
   function move(dir) {
     if (over || paused || inMenu || !overlay.classList.contains('hidden')) return;
-    finishPending();
+    finishPending();  // may open the win/game-over panel: then this move must not run
+    if (over || paused || inMenu || !overlay.classList.contains('hidden')) return;
     const before = snapshot();
     const next = Array.from({ length: N }, () => Array(N).fill(null));
     const absorbed = [];
@@ -269,7 +277,7 @@
         }
       });
     }
-    if (!changed) return;
+    if (!changed) { announce('No tiles can slide ' + dir + '.'); return; }
 
     undoSnap = before;
     grid = next;
@@ -293,9 +301,13 @@
       spawn();
       updateHud();
       if (!won && mergedTiles.some(([, v]) => v === 2048)) return winGame();
-      if (!canMove()) loseGame();
+      if (!canMove()) return loseGame();
+      announce(mergedTiles.length
+        ? 'Merged ' + mergedTiles.map(([, v]) => v).join(' and ') + '. Score ' + score + ', largest tile ' + largest() + '.'
+        : 'Slid ' + dir + '. Score ' + score + ', largest tile ' + largest() + '.');
     };
-    pending = { timer: setTimeout(finish, SLIDE_MS), finish };
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    pending = { timer: setTimeout(finish, reduced ? 0 : SLIDE_MS), finish };
   }
   function movePaint(t) {
     const { gap, cell } = geo;
@@ -325,6 +337,7 @@
     if (!bestTime || t < bestTime) { bestTime = t; store.set('bestTime', t); extra = ' New fastest time!'; }
     else extra = ' Fastest: ' + fmt(bestTime) + '.';
     sfx.win();
+    announce('You win. You built the 2048 tile in ' + fmt(t) + '. Score ' + score + '.');
     showOverlay('You win', 'You built 2048 in ' + fmt(t) + '.' + extra,
       'Keep going', () => { hideOverlay(); startClock(); },
       'New game', newGame, 'Main menu', openMenu);
@@ -333,6 +346,7 @@
     over = true;
     stopClock();
     sfx.over();
+    announce('No moves left. Final score ' + score + ', largest tile ' + largest() + '.');
     const text = 'Score ' + score + (score >= best && score > 0 ? ' — a new best!' : ' · Best ' + best);
     if (undoSnap) showOverlay('No moves left', text, 'Try again', newGame, 'Undo', () => { over = false; undo(); }, 'Main menu', openMenu);
     else showOverlay('No moves left', text, 'Try again', newGame, 'Main menu', openMenu);
@@ -356,6 +370,7 @@
     finishPending();
     paused = true;
     stopClock();
+    announce('Paused. Score ' + score + ', time ' + fmt(now()) + '.');
     showOverlay('Paused', 'Score ' + score + ' · Time ' + fmt(now()) + '\nYour board is waiting.', 'Resume', resume, 'New game', newGame, 'Main menu', openMenu);
   }
   function resume() {
@@ -363,6 +378,7 @@
     paused = false;
     hideOverlay();
     if (elapsed > 0) startClock();
+    announce('Resumed. Score ' + score + ', largest tile ' + largest() + '.');
   }
 
   // ── HUD & overlay ────────────────────────────────
@@ -388,6 +404,7 @@
     ovThird.classList.toggle('hidden', !third);
     overlayActions = { primary: onPrimary, secondary: onSecondary, third: onThird };
     overlay.classList.remove('hidden');
+    ovPrimary.focus();
   }
   function hideOverlay() { overlay.classList.add('hidden'); }
 
@@ -396,6 +413,7 @@
     store.set('sound', on);
     btnSound.setAttribute('aria-pressed', String(on));
     btnSound.setAttribute('aria-label', on ? 'Sound on' : 'Sound off');
+    if (srStatus) announce(on ? 'Sound on.' : 'Sound off.');
   }
 
   // ── input ────────────────────────────────────────
@@ -405,6 +423,7 @@
   };
   document.addEventListener('keydown', e => {
     const onButton = e.target && e.target.tagName === 'BUTTON';
+    if ((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.metaKey && !e.altKey) { setSound(!soundOn); return; }
     if (inMenu) {
       if (e.key in KEYS && e.key.startsWith('Arrow')) e.preventDefault();
       if ((e.key === 'Enter' || e.key === ' ') && !onButton) { e.preventDefault(); audio(); newGame(); }
@@ -463,13 +482,38 @@
   onButton(ovSecondary, () => overlayActions.secondary && overlayActions.secondary());
 
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+  window.addEventListener('blur', pause);
   window.addEventListener('resize', layout);
+
+  // deterministic boards for screenshots and headless tests; never writes best/bestTime
+  const ARRANGE = {
+    1: { score: 1240, time: 96000, cells: [[2,4,8,2],[4,16,32,4],[2,8,64,16],[0,4,128,256]] },
+    2: { score: 9860, time: 214000, cells: [[2,4,8,16],[32,64,128,256],[512,256,128,64],[0,8,4,1024]] },
+    3: { score: 17420, time: 301000, cells: [[1024,1024,4,2],[512,256,128,64],[32,16,8,4],[2,0,4,8]] },
+  };
+  window.__2048 = {
+    arrange(n) {
+      const a = ARRANGE[n]; if (!a) return false;
+      finishPending(); tilesEl.innerHTML = '';
+      grid = a.cells.map((row, r) => row.map((v, c) => (v ? makeTile(v, r, c) : null)));
+      score = a.score; elapsed = a.time; clockStart = 0;
+      won = a.cells.flat().some(v => v >= 2048); over = false; paused = false; inMenu = false; undoSnap = null;
+      startEl.classList.add('hidden'); hideOverlay();
+      scoreEl.textContent = score; bestEl.textContent = Math.max(best, score);
+      timeEl.textContent = fmt(elapsed); btnUndo.disabled = true;
+      return true;
+    },
+    state() {
+      return { cells: grid.map(row => row.map(t => (t ? t.v : 0))), score, best, bestTime,
+        won, over, paused, inMenu, elapsed: Math.round(now()), soundOn, undo: !!undoSnap };
+    },
+  };
 
   // ── start ────────────────────────────────────────
   setSound(soundOn);
   grid = Array.from({ length: N }, () => Array(N).fill(null));
   layout();
-  newGame();
+  newGame(true);
   layout();
   openMenu();
 })();
