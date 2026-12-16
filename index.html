@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0a0a0f">
+  <meta name="theme-color" content="#faf3e7">
   <title>2048</title>
   <script src="ui/pewplay-theme.js"></script>
   <link rel="stylesheet" href="ui/pewplay-ui.css">
@@ -11,52 +11,73 @@
 </head>
 <body>
   <main id="app">
-    <header class="top">
-      <div class="brand">
-        <h1 class="logo">2048</h1>
-        <p class="hint">Merge the numbers. Reach <b>2048</b>.</p>
-      </div>
-      <div class="stats">
-        <div class="stat"><span class="stat-label">Score</span><span id="score" class="stat-value">0</span></div>
-        <div class="stat"><span class="stat-label">Best</span><span id="best" class="stat-value">0</span></div>
-        <div class="stat"><span class="stat-label">Time</span><span id="time" class="stat-value">0:00</span></div>
-      </div>
-      <div class="actions">
-        <button id="btn-new" class="pp-btn" type="button" aria-label="New game">New<span class="wide"> game</span></button>
-        <button id="btn-undo" class="pp-btn" type="button" aria-label="Undo last move">Undo</button>
-        <span class="spacer"></span>
-        <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
-        </button>
-        <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
-        </button>
-      </div>
-    </header>
-
     <section class="stage" id="stage">
       <div id="board" class="board" aria-hidden="true">
         <div id="cells" class="cells"></div>
         <div id="tiles" class="tiles"></div>
       </div>
     </section>
+
+    <div id="hud-mode">
+      <div class="mode-name">Classic 4×4</div>
+      <div class="mode-sub" id="hud-mode-sub">Merge equal tiles · reach 2048</div>
+    </div>
+
+    <div id="scoreboard" aria-hidden="true">
+      <div class="sb-side score"><div class="sb-name">Score</div><div class="sb-score" id="score">0</div></div>
+      <div class="sb-side best"><div class="sb-name">Best</div><div class="sb-score" id="best">0</div></div>
+      <div class="sb-side time"><div class="sb-name">Time</div><div class="sb-score" id="time">0:00</div></div>
+    </div>
+
+    <div class="topbar">
+      <button id="btn-fullscreen" class="pp-iconbtn" type="button" aria-label="Enter fullscreen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+      </button>
+      <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <div id="actions">
+      <button id="btn-new" class="pp-btn primary" type="button">New game</button>
+      <button id="btn-undo" class="pp-btn" type="button" aria-label="Undo last move">Undo</button>
+    </div>
+
+    <aside id="how" aria-hidden="true">
+      <div class="how-title">How to play</div>
+      <div class="how-row"><span class="kbd">W A S D</span><span>arrow keys, or swipe anywhere to slide every tile</span></div>
+      <div class="how-row"><span class="how-merge"><i class="m2">2</i><i class="m2">2</i><b>→</b><i class="m4">4</i></span><span>equal tiles merge and double</span></div>
+      <div class="how-row"><span class="kbd">U</span><span>undo one move</span></div>
+      <div class="how-row"><span class="kbd">R</span><span>new game</span></div>
+      <p class="how-note">Keep your biggest tile in a corner and build toward it. Reach 2048, then keep going.</p>
+    </aside>
+
     <p id="sr-status" class="sr-only" aria-live="polite"></p>
 
     <section id="start" class="pp-start" aria-labelledby="start-title">
       <div class="pp-start-inner">
         <header class="pp-start-head">
-          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#eef0f6"/><rect x="7" y="7" width="18" height="18" rx="4" fill="#d7d0ff"/><rect x="27" y="7" width="18" height="18" rx="4" fill="#6a4af0"/><rect x="7" y="27" width="18" height="18" rx="4" fill="#1f6fb2"/><rect x="27" y="27" width="18" height="18" rx="4" fill="#f2b134"/><text x="16" y="20" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#24203d">2</text><text x="36" y="20" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" font-weight="800" fill="#fff">128</text><text x="16" y="40" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">32</text><text x="36" y="40" text-anchor="middle" font-family="system-ui,sans-serif" font-size="7" font-weight="800" fill="#3a1d00">2048</text></svg>
+          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="12" fill="#bbada0"/><rect x="6" y="6" width="18" height="18" rx="4" fill="#eee4da"/><rect x="28" y="6" width="18" height="18" rx="4" fill="#f2b179"/><rect x="6" y="28" width="18" height="18" rx="4" fill="#f65e3b"/><rect x="28" y="28" width="18" height="18" rx="4" fill="#edc22e"/><text x="15" y="19.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="800" fill="#6b5d4f">2</text><text x="37" y="19.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="800" fill="#40200a">8</text><text x="15" y="41.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">64</text><text x="37" y="41" text-anchor="middle" font-family="system-ui,sans-serif" font-size="7.5" font-weight="800" fill="#4a3500">2048</text></svg>
           <div>
             <h1 id="start-title" class="pp-start-title">2048</h1>
-            <p class="pp-start-lead">Slide the tiles, merge equal numbers and build the 2048 tile.</p>
+            <p class="pp-start-lead">Slide the tiles, merge equal numbers and build the golden 2048 tile. Swipe anywhere or use the arrow keys; the red button top-right is fullscreen.</p>
           </div>
         </header>
         <div class="pp-modes">
           <article class="pp-mode">
-            <svg class="pp-mode-art" viewBox="0 0 160 90" aria-hidden="true"><rect x="45" y="5" width="70" height="80" rx="8" fill="#e6e4ef"/><g font-family="system-ui,sans-serif" font-weight="800" text-anchor="middle"><rect x="50" y="10" width="13" height="13" rx="3" fill="#f7f6fb"/><rect x="66" y="10" width="13" height="13" rx="3" fill="#ddd6ff"/><rect x="82" y="10" width="13" height="13" rx="3" fill="#f7f6fb"/><rect x="98" y="10" width="13" height="13" rx="3" fill="#f7f6fb"/><rect x="50" y="26" width="13" height="13" rx="3" fill="#f7f6fb"/><rect x="66" y="26" width="13" height="13" rx="3" fill="#8fe0d2"/><rect x="82" y="26" width="13" height="13" rx="3" fill="#c6bbff"/><rect x="98" y="26" width="13" height="13" rx="3" fill="#f7f6fb"/><rect x="50" y="42" width="13" height="13" rx="3" fill="#1f6fb2"/><rect x="66" y="42" width="13" height="13" rx="3" fill="#3b4fd6"/><rect x="82" y="42" width="13" height="13" rx="3" fill="#f7f6fb"/><rect x="98" y="42" width="13" height="13" rx="3" fill="#ddd6ff"/><rect x="50" y="58" width="13" height="13" rx="3" fill="#6a4af0"/><rect x="66" y="58" width="13" height="13" rx="3" fill="#8a35c9"/><rect x="82" y="58" width="13" height="13" rx="3" fill="#b02a9e"/><rect x="98" y="58" width="13" height="13" rx="3" fill="#f2b134"/></g><path d="M122 45h22m-7-7 7 7-7 7" fill="none" stroke="#6a4af0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 45H16m7-7-7 7 7 7" fill="none" stroke="#6a4af0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg class="pp-mode-art" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#faf3e7"/><rect x="42" y="7" width="76" height="76" rx="9" fill="#bbada0"/><g><rect x="47" y="12" width="15" height="15" rx="3" fill="#eee4da"/><rect x="65" y="12" width="15" height="15" rx="3" fill="#ede0c8"/><rect x="83" y="12" width="15" height="15" rx="3" fill="#f2b179"/><rect x="101" y="12" width="12" height="15" rx="3" fill="#f59563"/><rect x="47" y="30" width="15" height="15" rx="3" fill="#ede0c8"/><rect x="65" y="30" width="15" height="15" rx="3" fill="#f59563"/><rect x="83" y="30" width="15" height="15" rx="3" fill="#f67c5f"/><rect x="101" y="30" width="12" height="15" rx="3" fill="#eee4da"/><rect x="47" y="48" width="15" height="15" rx="3" fill="#eee4da"/><rect x="65" y="48" width="15" height="15" rx="3" fill="#f2b179"/><rect x="83" y="48" width="15" height="15" rx="3" fill="#edcf72"/><rect x="101" y="48" width="12" height="15" rx="3" fill="#ede0c8"/><rect x="47" y="66" width="15" height="12" rx="3" fill="#cdc1b4"/><rect x="65" y="66" width="15" height="12" rx="3" fill="#ede0c8"/><rect x="83" y="66" width="15" height="12" rx="3" fill="#edc850"/><rect x="101" y="66" width="12" height="12" rx="3" fill="#edc22e"/></g><path d="M126 45h22m-7-7 7 7-7 7" fill="none" stroke="#c2410c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 45H12m7-7-7 7 7 7" fill="none" stroke="#c2410c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
             <h2 class="pp-mode-title">Classic 4×4</h2>
-            <p class="pp-mode-text">Swipe, drag or use the arrow keys. One Undo, a timer and your best score.</p>
+            <p class="pp-mode-text">One board, one goal: 2048. A timer, your best score and one Undo for a careless swipe.</p>
             <button id="btn-play" class="pp-btn primary" type="button">Play</button>
+          </article>
+          <article class="pp-mode">
+            <svg class="pp-mode-art" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#faf3e7"/><g font-family="system-ui,sans-serif" font-weight="800" text-anchor="middle"><rect x="14" y="28" width="34" height="34" rx="7" fill="#f2b179"/><text x="31" y="51" font-size="17" fill="#40200a">8</text><rect x="54" y="28" width="34" height="34" rx="7" fill="#f2b179"/><text x="71" y="51" font-size="17" fill="#40200a">8</text><rect x="112" y="24" width="38" height="38" rx="7" fill="#f59563"/><text x="131" y="50" font-size="18" fill="#40200a">16</text></g><text x="100" y="52" text-anchor="middle" font-family="system-ui,sans-serif" font-size="18" font-weight="800" fill="#c2410c">→</text></svg>
+            <h2 class="pp-mode-title">Merge and double</h2>
+            <p class="pp-mode-text">Every move pushes all tiles one way. Equal numbers that meet merge into double; a new 2 or 4 appears after each move.</p>
+            <p class="pp-mode-note">Keep the biggest tile in a corner.</p>
           </article>
         </div>
         <p id="record" class="pp-start-foot"></p>
@@ -66,7 +87,7 @@
     <div id="overlay" class="pp-overlay hidden">
       <div class="pp-panel" role="dialog" aria-modal="true" aria-labelledby="ov-name" aria-describedby="ov-text">
         <div class="pp-head">
-          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#eef0f6"/><rect x="7" y="7" width="18" height="18" rx="4" fill="#d7d0ff"/><rect x="27" y="7" width="18" height="18" rx="4" fill="#6a4af0"/><rect x="7" y="27" width="18" height="18" rx="4" fill="#1f6fb2"/><rect x="27" y="27" width="18" height="18" rx="4" fill="#f2b134"/></svg>
+          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="12" fill="#bbada0"/><rect x="6" y="6" width="18" height="18" rx="4" fill="#eee4da"/><rect x="28" y="6" width="18" height="18" rx="4" fill="#f2b179"/><rect x="6" y="28" width="18" height="18" rx="4" fill="#f65e3b"/><rect x="28" y="28" width="18" height="18" rx="4" fill="#edc22e"/></svg>
           <div id="ov-title" class="pp-eyebrow"></div>
           <h2 id="ov-name" class="pp-title">2048</h2>
         </div>
@@ -79,7 +100,6 @@
       </div>
     </div>
   </main>
-
   <script src="game.js"></script>
 </body>
 </html>
