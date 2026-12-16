@@ -1,5 +1,7 @@
 // 2048 — PewPlay
 // Slide the tiles, merge equal numbers, build the 2048 tile.
+// Zero-bar HUD: mode panel top-left, big scoreboard top-centre, red
+// fullscreen + pause/sound top-right (also in the menu). Swipe anywhere.
 // Plain script (no modules): works by opening index.html directly.
 (function () {
   'use strict';
@@ -15,7 +17,6 @@
 
   const $ = id => document.getElementById(id);
   const app = $('app');
-  const top = document.querySelector('.top');
   const board = $('board');
   const cellsEl = $('cells');
   const tilesEl = $('tiles');
@@ -26,6 +27,8 @@
   const btnUndo = $('btn-undo');
   const btnSound = $('btn-sound');
   const btnPause = $('btn-pause');
+  const btnFs = $('btn-fullscreen');
+  const hudModeSub = $('hud-mode-sub');
   const startEl = $('start');
   const recordEl = $('record');
   const ovThird = $('ov-third');
@@ -91,22 +94,21 @@
 
   // ── layout ────────────────────────────────────────
   function layout() {
-    // spazio utile: finestra meno i margini di #app (16 px + zona sicura del telefono, vedi style.css)
-    const cs = getComputedStyle(app);
-    const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
-    const padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
-    const W = window.innerWidth - padX;
-    const H = window.innerHeight - padY;
-    const sideways = window.innerWidth > window.innerHeight && window.innerHeight <= 560;
+    // riserve per HUD/azioni: devono combaciare con i padding di .stage in style.css
+    const W = window.innerWidth, H = window.innerHeight;
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
+    document.body.appendChild(probe);
+    const cs = getComputedStyle(probe);
+    const sT = parseFloat(cs.paddingTop) || 0, sR = parseFloat(cs.paddingRight) || 0;
+    const sB = parseFloat(cs.paddingBottom) || 0, sL = parseFloat(cs.paddingLeft) || 0;
+    probe.remove();
     let size;
-    if (sideways) {
-      size = Math.min(H, W - top.getBoundingClientRect().width - 18);
-    } else {
-      app.style.setProperty('--board', Math.min(W, 520) + 'px');
-      const topH = top.getBoundingClientRect().height;
-      size = Math.min(W, H - topH - 14);
-    }
-    size = Math.max(200, Math.floor(Math.min(size, 520)));
+    if (W <= 640) size = Math.min(W - 32 - sL - sR, H - 246 - sT - sB);   // verticale: scoreboard sopra, azioni sotto
+    else if (H <= 560) size = Math.min(W - 232 - sL - sR, H - 100 - sT - sB); // telefono orizzontale: rotaia sinistra
+    else if (W <= 1100) size = Math.min(W - 268 - sL - sR, H - 142 - sT - sB); // desktop stretto: niente pannello how
+    else size = Math.min(W - 488 - sL - sR, H - 142 - sT - sB);           // desktop: due rotaie laterali
+    size = Math.max(200, Math.floor(Math.min(size, 620)));
     const gap = Math.max(6, Math.round(size * 0.028));
     const cell = (size - gap * (N + 1)) / N;
     geo = { size, gap, cell };
@@ -388,6 +390,8 @@
     bestEl.textContent = best;
     timeEl.textContent = fmt(now());
     btnUndo.disabled = !undoSnap;
+    const big = largest();
+    hudModeSub.textContent = big ? 'Largest tile ' + big + ' · reach 2048' : 'Merge equal tiles · reach 2048';
   }
   function bump(el) {
     el.classList.remove('bump');
@@ -430,6 +434,7 @@
       return;
     }
     if ((e.key === 'Escape' || e.key === 'p' || e.key === 'P') && !e.repeat && !e.ctrlKey && !e.metaKey) {
+      if (e.key === 'Escape' && fsElement()) return; // Esc esce dal fullscreen, niente pausa
       e.preventDefault();
       if (paused) resume(); else pause();
       return;
@@ -481,6 +486,31 @@
   onButton(ovPrimary, () => overlayActions.primary && overlayActions.primary());
   onButton(ovSecondary, () => overlayActions.secondary && overlayActions.secondary());
 
+  // ── fullscreen: pulsante rosso dentro il gioco, anche in menu ──
+  // Safari iPhone non ha il fullscreen degli elementi: pulsante nascosto.
+  // Se la richiesta viene rifiutata (iframe senza allowfullscreen) si nasconde.
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    const el = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  function syncFs() { btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); }
+  if (!fsSupported()) btnFs.classList.add('hidden');
+  document.addEventListener('fullscreenchange', syncFs);
+  document.addEventListener('webkitfullscreenchange', syncFs);
+  onButton(btnFs, () => {
+    try {
+      let pr;
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else {
+        const el = document.documentElement;
+        pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+      }
+      if (pr && pr.catch) pr.catch(() => btnFs.classList.add('hidden'));
+    } catch (err) { btnFs.classList.add('hidden'); }
+  });
+
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
   window.addEventListener('blur', pause);
   window.addEventListener('resize', layout);
@@ -501,6 +531,7 @@
       startEl.classList.add('hidden'); hideOverlay();
       scoreEl.textContent = score; bestEl.textContent = Math.max(best, score);
       timeEl.textContent = fmt(elapsed); btnUndo.disabled = true;
+      hudModeSub.textContent = 'Largest tile ' + largest() + ' · reach 2048';
       return true;
     },
     state() {
